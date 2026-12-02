@@ -15,6 +15,7 @@
 | [vla-wam-robustness](topics/vla-wam-robustness/README.md) | 第一轮综述 · 2026-11-20 | VLA 与 world action model 对部署 setup 漂移（相机位姿、光照、纹理等）的鲁棒性：基准与分析、冻结或少参数的视觉域适应（FTM 谱系）、无标签测试时适应、条件注入结构与干预位置 |
 | [robot-painting-reproduction](topics/robot-painting-reproduction/README.md) | 第一轮综述，增补排线方向 · 2026-11-21 | 机器人临摹素描与油画：目标图像到笔画的分解、机器人素描与油画系统、铅笔炭笔与油画颜料的仿真与渲染、临摹的评测与数据；调色暂以直接指定画笔颜色代替 |
 | [brush-simulation](topics/brush-simulation/README.md) | 第一轮综述 · 2026-11-24 | 毛笔与笔刷的仿真与建模：图形学虚拟毛笔、墨与纸、机器人书法的毛笔模型、笔毫物理仿真、可微与学习式笔刷模型 |
+| [loop-transformer](topics/loop-transformer/README.md) | 第一轮综述 · 2026-12-01 | 深度方向循环（权重共享）的 Transformer：起源（ACT、UT、DEQ）、理论与算法学习、LLM 规模的 looped / recurrent-depth 模型、递归推理模型、语言以外的应用，以及训练方法 |
 
 每个 topic 目录下：
 

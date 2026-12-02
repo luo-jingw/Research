@@ -757,3 +757,75 @@ Area: brush-simulation
 ## Promotion Condition
 
 目标字迹包含飞白或枯笔，或需要规划蘸墨时机。
+
+# OPT-022
+
+Status: open
+
+Area: loop-transformer
+
+## Observation
+
+- RD-VLA 在 0.5B VLA 中用 Huginn 式的 prelude / 权重共享核心 / coda 动作头，训练时循环次数从均值 32 的 log-normal Poisson 分布采样；LIBERO 平均成功率在 1 / 2 / 4 / 8 / 12 次迭代时为 8.4 / 40.5 / 84.1 / 92.6 / 93.0%，按动作块收敛停止时 92.5%、平均 7.93 次（`topics/loop-transformer/survey.md` §7）。
+- Dory1.0-4B 训练时在 {1, 2, 3, 4} 中均匀采样循环次数，一个 checkpoint 服务多档计算预算；LoopedWAM 用弹性自蒸馏让一个 checkpoint 支持多种深度与采样步预算（survey §5.2、§7）。
+- 本轮没有找到在固定控制周期下按每个动作块的延迟预算选择循环次数、并报告"实测延迟–成功率"曲线的具身工作。
+
+## Opportunity
+
+在 VLA 或 world action model 的动作头中用权重共享的循环核心：
+
+- 训练时在小集合中均匀采样循环次数，与 RD-VLA 式的重尾分布对照；
+- 推理时按控制周期的延迟预算选循环次数，或按动作块收敛停止；
+- 只在仿真中评测。
+
+## Expected Mechanism
+
+假设：
+- 小集合均匀采样让低循环档位被直接优化，1–2 次循环的成功率明显高于重尾采样训练的模型；
+- 按动作块收敛停止所用的迭代次数随任务阶段变化，接触与精细操作段更多。
+
+## Required Evidence
+
+- 两种循环次数分布下的成功率–循环次数曲线；
+- 每个动作块的实测推理延迟与显存；
+- 收敛停止的迭代次数按任务阶段的分布。
+
+## Promotion Condition
+
+某个 VLA 项目中动作头的推理延迟成为控制频率的瓶颈，或需要一个 checkpoint 适配多种算力。
+
+# OPT-023
+
+Status: open
+
+Area: loop-transformer
+
+## Observation
+
+- 截断反传、循环次数分布、每步监督三项训练做法，在文献中结论相反：Huginn、Parcae、Dory1.0-4B 用截断，Truncate or Not、Iso-Depth、Lost Gradient 反对截断；Loop-Count Schedules 发现采样范围包含 R = 1 时残差门塌缩；PAR 的进度对齐监督有益，Thinking Deeper Not Longer 的每步最终答案监督有害（`topics/loop-transformer/survey.md` §4.5、§5.5、§9；`issues.md` → ISSUE-012）。
+- 这些结论来自不同的模型规模、任务和比较口径，本轮没有找到在同一设置、等训练 FLOPs 下同时改变这几项的研究。
+
+## Opportunity
+
+在小规模设置（一个算法任务加一个小语言模型）上做等训练 FLOPs 的因子网格：
+
+- 梯度：完整 BPTT / 只回传最后 k 次 / 只回传最后 1 次；
+- 循环次数分布：固定 / 含 1 的均匀 / 不含 1 的均匀 / 重尾；
+- 监督：只在最后一步 / 每步最终答案 / 每步进度对齐；
+- input injection：无 / 拼接。
+
+## Expected Mechanism
+
+假设：
+- 截断的代价随"训练循环次数 / 截断窗口"增大；
+- 采样包含 R = 1 与每步最终答案监督都让早期循环直接拟合输出，症状相同：多循环的增益变小、后续循环的残差幅度变小。
+
+## Required Evidence
+
+- 每个格点的验证损失，训练深度内外的准确率；
+- Iso-Depth 定义的 φ；
+- 各圈的梯度范数与残差更新幅度。
+
+## Promotion Condition
+
+需要为一个具体项目选定循环模型的训练配方，且 survey §9 中的分歧项影响这一选择。

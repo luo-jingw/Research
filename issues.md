@@ -458,3 +458,55 @@ Area: brush-simulation
   - 带倾角的运动笔画与真实墨迹的公开配对数据：本轮没有找到；
   - 书写过程中估计笔尖状态的机器人书法论文：一次检索没有找到；
   - OpenAlex 与 Semantic Scholar 在检索中途限流，ACM DL、IEEE Xplore、Springer 拒绝自动访问，召回可能不全。
+
+# ISSUE-012
+
+Status: open
+
+Area: loop-transformer
+
+## Observation
+
+第一轮 loop-transformer 综述（`topics/loop-transformer/papers.md`、`survey.md`）中：几项发表处没有在一手页面确认，2026 年的多数条目只读到摘要，几组训练做法在文献之间结论相反，2026 年的召回不全。
+
+## Impact
+
+引用标 † 的条目、只读过摘要的 2026 年条目的方法细节，或者把 `survey.md` §9 的训练做法用到具体实验之前，需要回到一手来源确认；下列结论相反的做法要在目标设置上自己复核。
+
+## Evidence
+
+- **发表处没有在一手页面确认**：
+  - JFB（AAAI 2022）、RS-NMT（AAAI 2019）：AAAI 论文集页面拒绝自动访问，发表处来自子方向检索；
+  - Looped Hypergraph（2501.10688）、Depth vs Looping ICL（2410.21698）、Hyper-UT（2310.08866）、Recurrent Dynamic Halt（2402.00976）、Recursive Latent OOD（2510.14095）、Looped Landscape（2510.10089）：arXiv 没有 comment，在 ICLR 2024–2026、NeurIPS 2023–2024、PMLR v202 / v235 / v267 中没有找到，NeurIPS 2025 索引页只加载了部分内容，记为预印本；
+  - Ouro：OpenReview 只有 CoRR 记录，记为预印本；
+  - FPDM：arXiv comment 只有项目页，项目页 bibtex 写 "Arxiv"，CVF 页面返回 403；
+  - CoLa：ICML 2026 spotlight 有一篇 "Skip a Layer or Loop It? Learning Program-of-Layers in LLMs"，与 arXiv 2507.07996 是否同一工作没有确认；
+  - IQuest-Coder-V1：OpenReview 上的 "LoopCoder: Scaling Code Intelligence via Looped Language Models"（ACL Findings 2026）与该技术报告的对应关系没有确认。
+- **代码仓库没有打开**：Solv3R。
+- **内容只来自摘要或转述**：
+  - 2026 年的多数条目只读到摘要，其中 InfiLoop、CGAR、PTRM、GAR、SE-RRM、TRP、LoopedWAM、Looped Actor 的训练细节只到摘要级；
+  - HRM 的数字取自 TRM 的对比表；Ouro 1.4B 与 Qwen3-4B-Base 的对比、Dory1.0-4B 的 12 个基准平均、LoopViT 的 65.8% 来自子方向读全文后的转述，没有逐项抽查。
+- **文献间结论相反的训练做法**（`survey.md` 中写各自的原文结论）：
+  - 归一化：Huginn 称 sandwich 归一化是大规模训练循环所必需，Ouro 沿用；OrbitLM 报告 sandwich 与 post-norm 都停在 loss 约 7.4；
+  - 截断反传：Huginn（k = 8）、Parcae（⌈μ_rec/2⌉）、Dory1.0-4B（k = 1）采用截断；Truncate or Not 发现等计算下少循环加完整 BPTT 一致更好，Iso-Depth 测得截断把 φ 从 0.46 降到 0.38，Lost Gradient 测得 Ouro 截断时丢失最终输出梯度的 81%；
+  - 每步监督：PAR、RELAY、Recursive Latent OOD 的进度对齐目标有益；Thinking Deeper Not Longer 的每步最终答案监督有害（84% 对 51%）；两者目标不同，没有找到同一设置下的直接对照；
+  - 循环单元：Looped Done Right I 中 prelude / 循环块 / coda 优于整栈循环；How to Loop 发现参数预算固定时整模型循环最好；
+  - input injection：Huginn、Parcae、Dory1.0-4B 每步注入，Ouro、ETD 不注入；Looped Done Right I 发现注入在中段 loop 会让定量推理变差；
+  - 步数信息：Huginn 认为把步数输入循环块会妨碍外推（Remark 3.1），TMLT、LoopFormer 用步数或步长调制每次循环；
+  - 等计算下循环是否划算：Iso-Depth（φ = 0.46）与 Loopie 摘要认为加参数通常胜过循环，Parcae、SMELT 与按实测 step 时间匹配的 Loopie 报告循环更好，各自的匹配口径不同；
+  - HRM 的层级：HRM 报告 ARC-AGI-1 40.3%，ARC Prize 在 semi-private 集上测得 32%，ARC Prize 分析、TRM 消融、Dissecting HRM、What Limits RRMs 都认为层级不必要；
+  - ARC 口径：URM 报 pass@1，多数报 pass@2；public eval 与 semi-private 的数字混用。
+- **发现但没有收录**：
+  - GLM-5.4（z.ai 博客）：页面正文为空，只找到社区推测；
+  - Inkling 2 Mini：只找到 Inkling 2 Small，没有找到 Mini 或循环变体；
+  - HRM-Text 1B：Mimir 提到，本轮没有检索。
+- **召回缺口**：
+  - 2026 年的循环深度论文有数百篇，本轮按子方向抽样收录；
+  - 视觉与三维方向只列出未读的 LoopDVR、loopxDINO、LoopVGGT、Loop4D、IGGLoop、LoopZip（arXiv 2611.*）；
+  - 只到列表级、没有收录的 LLM 方向条目：LoopSpec（2609.17184）、WaveFront（2609.23033）、LoopKV（2611.04137）、FlashLoop（2609.29812）、Loop Dropout（2609.34218）、Mixture-of-Loops（2611.34923）、Retrofitting Recurrent Depth（2608.11233）、Training-Free Looped（2605.23872），以及安全方向的 2610.10625、2610.15218、2610.02741、2610.18127。
+- **抽查结果**：
+  - UT、Huginn、Ouro 读了全文，见 `topics/loop-transformer/notes/`；Huginn 的学习率在原文 §4.1（5 × 10⁻⁴）与 §4.3（主模型峰值 4 × 10⁻⁵）不一致，笔记写出两处；
+  - 子方向标 UNVERIFIED 的发表处，按一手页面补上：Looped Graph Algorithms 为 ICML 2024（PMLR v235），Implicit LM 为 ICML 2025（PMLR v267），Two-Scale Dynamics 为 UniReps 2025（OpenReview）；ETD 的 ICLR 2026 主会投稿被拒，只列工作坊；
+  - Mimir 被两个子方向互相划给对方，按 arXiv abs 页补入 §4.1；
+  - RD-VLA 的自适应停止判据按子方向的全文记录改为"相邻两次迭代的动作块平方差低于阈值"；
+  - 两篇现有综述（2507.06203、2611.35712）的章节结构按 arXiv 页面核对。
