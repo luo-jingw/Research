@@ -37,10 +37,10 @@ package registries, model hubs, cloud APIs).
 | Service | Scope | Source | Notes |
 |---|---|---|---|
 | git 提交身份 | 本仓库 `.git/config` | 仓库所有者指定 | 全局未配置 |
-| GitHub `luo-jingw/Research` | 本仓库 `origin` | 仓库外的 token 文件 | 不写入任何配置 |
+| GitHub `luo-jingw/Research` | 本仓库 `origin` | gh CLI 登录（账号 luo-jingw） | 不写入 git 配置 |
 
 - git 提交身份：Jingwu Luo / 学校邮箱，只写在仓库级配置；仓库公开，邮箱出现在公开提交记录中。
-- GitHub 推送：token 文件为 `/home/jingwu/workspace/github_token`；每次 push 通过一次性 `-c credential.helper` 读取，不写入 `.git/config` 或远程 URL。
+- GitHub 推送：凭据来自 gh CLI 的登录（`~/.config/gh/hosts.yml`，账号 luo-jingw，scope 含 `repo`）；每次 push 用一次性的 `-c credential.helper= -c credential.helper='!gh auth git-credential'` 读取，不运行 `gh auth setup-git`，不写入 `.git/config`、全局 git 配置或远程 URL。`/home/jingwu/workspace/github_token` 中的旧 token 已失效（2026-12-12 起 GitHub API 返回 401），不再使用。
 
 Do not assume a global or default identity applies.
 See `AGENTS.md` → Credentials and Environment Isolation.
