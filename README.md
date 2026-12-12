@@ -16,6 +16,7 @@
 | [robot-painting-reproduction](topics/robot-painting-reproduction/README.md) | 第一轮综述，增补排线方向 · 2026-11-21 | 机器人临摹素描与油画：目标图像到笔画的分解、机器人素描与油画系统、铅笔炭笔与油画颜料的仿真与渲染、临摹的评测与数据；调色暂以直接指定画笔颜色代替 |
 | [brush-simulation](topics/brush-simulation/README.md) | 第一轮综述 · 2026-11-24 | 毛笔与笔刷的仿真与建模：图形学虚拟毛笔、墨与纸、机器人书法的毛笔模型、笔毫物理仿真、可微与学习式笔刷模型 |
 | [loop-transformer](topics/loop-transformer/README.md) | 第一轮综述 · 2026-12-01 | 深度方向循环（权重共享）的 Transformer：起源（ACT、UT、DEQ）、理论与算法学习、LLM 规模的 looped / recurrent-depth 模型、递归推理模型、语言以外的应用，以及训练方法 |
+| [robot-use-agent](topics/robot-use-agent/README.md) | 第一轮综述 · 2026-12-12 | 基础模型 agent 通过接口使用机器人（RUA）：代码策略、agent + 学习式低层策略、agent + 优化器或 RL 小模型、系统层框架；共同设计原则，与人工编程、端到端 VLA / WAM 的比较 |
 
 每个 topic 目录下：
 

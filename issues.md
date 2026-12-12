@@ -510,3 +510,50 @@ Area: loop-transformer
   - Mimir 被两个子方向互相划给对方，按 arXiv abs 页补入 §4.1；
   - RD-VLA 的自适应停止判据按子方向的全文记录改为"相邻两次迭代的动作块平方差低于阈值"；
   - 两篇现有综述（2507.06203、2611.35712）的章节结构按 arXiv 页面核对。
+
+# ISSUE-013
+
+Status: open
+
+Area: robot-use-agent
+
+## Observation
+
+第一轮 robot-use-agent 综述（`topics/robot-use-agent/papers.md`、`survey.md`）中：几项发表处没有在一手页面确认，2026 年的多数条目只读到摘要与关键表格，几篇论文内部的数字前后不一致，几组结论在文献之间方向相反或口径不同，2026 年下半年的召回不全。
+
+## Impact
+
+引用标 † 的发表处、只读过摘要的 2026 年条目的方法细节，或者把 `survey.md` §7.2、§7.3 中 RUA 与人工编程、与 VLA / WAM 的对比当作受控结论之前，需要回到一手来源确认口径。
+
+## Evidence
+
+- **发表处没有在一手页面确认**：
+  - CaP：arXiv 没有 comment，其他论文引为 ICRA 2023，沿用工作区其他方向的"预印本"；
+  - CaP-X：arXiv 没有 comment，CaAP 的参考文献写作 ICML 2026，记为 ICML 2026†；
+  - Alchemist：不在 arXiv 上，HRI 2024 取自 NSF PAR 托管的作者 PDF 首页，记为 HRI 2024†；
+  - ELLMER（2406.11231）：arXiv 没有 comment，Nature Machine Intelligence 来自 WebSearch 找到的 DOI 页面，记为 Nat. Mach. Intell.†；
+  - Demo2Code：comment 只写 "camera-ready version"，没有会议名，记为预印本；
+  - ASD、Video2Policy、LLM-LocoManip、LocoVLM、PSTL-Loco、Vid2Sid：comment 中没有发表处，记为预印本。
+- **没有找到 arXiv 编号**：OpenRUA 表 1 中的 RoboHarness（CARIO 的参考文献 [38]）与 RHO（Elmaaroufi et al., 2026）；ROS-MCP-Server 等社区仓库只从 Salimpour-Survey 的参考文献转引，仓库本身没有打开。Salimpour-Survey 参考文献 [63] 给出的 ROSBag MCP 编号 2503.09842 有误，正确编号 2511.03497 已在 abs 页核实。
+- **内容只来自摘要或转述**：
+  - 2026 年 P§1.4–1.7、P§2、P§3.2、P§4.3、P§5.3 的多数条目只读到摘要；
+  - RoMA（HTML 返回 404）、RoboCombine、Skill Envelope、HSC-VLA、Vid2Sid、SUDD、L2R 的数字只来自摘要；
+  - SayCan 的数字取自项目页（PDF 超出抓取上限、没有 HTML 版）；
+  - GR 1.5 Fig. 17、π0.5 Fig. 13、VLA-OS 的训练与推理速度只有图，没有读到数字。
+- **论文内部不一致**：
+  - Agentic Robot：摘要称 LIBERO-Long 比 OpenVLA 高 7.4%，表 1 为 61.6 对 53.7，差 7.9；
+  - HAMSTER：摘要称 7 个泛化轴，§5.1 列出 6 个；
+  - RT-Affordance：引言中的 69% 对 15% 与表格数字对不上；
+  - CaP-X：Fig.8 图注写 "in a single-turn setting"，附录 K.1 说明比较的是多轮在线恢复的 agent 与单轮静态的人写代码；人类参照在单轮各档平均为 88.5%，OpenRUA 引用的是 S4 档的 82.6%。
+- **文献间方向相反或口径不同的结论**（`survey.md` 中写各自的原文结论）：
+  - VLM 是否应把运动交给 VLA：X-Harness 认为应交给 VLA（§4.1），Claude plays robotics 测得监督 VLA 的组合系统不如 VLA 单独运行，VoLo 真机上不用 VLA 的版本 45.2% 不低于完整版 42.9%，OpenRUA 的纯代码 agent 高于 Harness VLA（87.0% 对 82.4%，数字取自他文）；
+  - harness 的抽象程度：CaP-X 测得性能随设计者提供的抽象上升，OpenRUA 的零抽象 harness 配前沿模型最强，JustRUA 认为精简 harness 收益最大；X-Harness §4.4 把差异归于模型能力；
+  - 分层与统一模型：What Matters 中最佳分层在长时序上大幅领先 flat VLA，OneTwoVLA 中统一模型比双系统高 24 个点，VLA-OS 在同骨干同数据下两者 "largely comparable"；
+  - 人类与 agent：Eureka、DrEureka 报告 agent 奖励超过人类，ReKep、IKER、PSTL-Loco 报告人工版本更好；CaP-X 零样本单轮下 agent 全部落后人类，OpenRUA 报告 99.0% 对 82.6%；
+  - 仿真与真机：RUIBench 中程序形式在仿真领先 23.3 个点，真机上反而落后。
+- **对比口径**：OpenRUA、FAEA、PyRUA-Coder、ManipISA、BennuFork 与 VLA / WAM 的对比都取自他文数字或非官方协议；FAEA 用特权状态而 VLA 用 RGB；OpenRUA、Claude plays robotics 的直接控制设定、RobotWorld 在 agent 思考时暂停仿真。
+- **召回缺口**：
+  - arXiv 上以 "robot-use agent" 检索约有 30 篇，本轮按子方向抽样收录；只到标题或摘要级、没有展开的有 RobotArena∞ 360（2612.15479）、Self-CriTeach（2509.21543）、DrillMem（2612.06747）、TEEM（2611.37109）、Ledger（2609.34554）、CycleVLA（2601.02295）、FOREWARN（2502.01828）、EXIMO（2608.19891）、RoboNeuron（2512.10394）、HSC-VLA（2603.07484）、ST-VLA（2603.13788）；
+  - VLM 作为奖励模型或偏好来源（Masked IRL 2511.14565、SPEAR 2610.21621、RoboReward 2601.00675、D&A 2611.03622）与 LLM 辅助的多机器人 MARL（LAMARL 2506.01538、CRAFT 2509.14380）本轮没有展开；
+  - 2025–2026 年的奖励设计跟进（STRIDE 2502.04692、ARCHIE 2503.04280、CRWM 2606.23280）只读到摘要，没有收录。
+- **抽查结果**：OpenRUA 表 1 与附录 C.4、CaP-X Fig.1 与附录 K.1、Pixel Code Policy 表 II–III、Isola 博客原句与日期、RUIBench §5.2–5.5、X-Harness 摘要与 §4.1、What Matters 表 1、RESET 摘要、Claude plays robotics 的控制频率与 VLA 监督结论按一手页面核对，与子方向记录一致；SayTap 摘要中 "more than 50% success rate" 的含义不明确，综述只引用"30 个任务中多解决 10 个"。

@@ -829,3 +829,94 @@ Area: loop-transformer
 ## Promotion Condition
 
 需要为一个具体项目选定循环模型的训练配方，且 survey §9 中的分歧项影响这一选择。
+
+# OPT-024
+
+Status: open
+
+Area: robot-use-agent
+
+## Observation
+
+- RUA 与 VLA / WAM 的对比多取自他文数字，作者自述不是受控对比（OpenRUA 附录 C.4；FAEA 表 I；PyRUA-Coder 表 5）；观测模态也不同（FAEA 用特权状态）。
+- OpenRUA、Claude plays robotics 的直接控制设定、RobotWorld 都在 agent 思考时暂停仿真；Claude plays robotics 测得实时控制所需频率与模型调用频率差约两个数量级；Fast-RUA 摘要称单个任务可耗时数十分钟。
+- RUIBench 中仿真里领先的接口到真机上不再领先（§5.4 F3）。
+- 本轮没有找到在同一观测、同一时钟下比较代码策略、agent + 学习策略与 VLA 的研究（`topics/robot-use-agent/survey.md` §7.3）。
+
+## Opportunity
+
+一个计入实时性的受控评测协议：同一组任务、同样的 RGB 观测，仿真不随 agent 思考暂停，比较代码策略、agent + 学习式低层策略、端到端 VLA，报告成功率随墙钟时间的曲线，而不只是最终成功率。
+
+## Expected Mechanism
+
+假设：
+- 仿真暂停掩盖的主要是动态与接触阶段的失败；不暂停时，运行时 RUA 的成功率下降集中在这类任务上，而开发期编译的程序与 VLA 基本不受影响；
+- 半在线执行（X-Harness §5.3）在不暂停的时钟下相对全在线的优势会扩大。
+
+## Required Evidence
+
+- 同一任务集上三类系统在"暂停 / 不暂停"两种时钟下的成功率与完成时间；
+- 运行时 RUA 每轮推理时长的分布，以及失败发生时所处的任务阶段。
+
+## Promotion Condition
+
+需要在论文或项目中对比 agent 类方法与 VLA，且对方会以"非受控对比"或"仿真暂停"质疑结论时。
+
+# OPT-025
+
+Status: open
+
+Area: robot-use-agent
+
+## Observation
+
+- 分层结构的主要失败来自接口不对齐：子目标生成器不知道低层能力（SuSIE §6）；没对齐的规划器让 π0.5 在 LIBERO-Long 上从 92.4 降到 80.4（Tool-Aligned VLA 表 1）；System 2 偶尔输出 System 1 无法执行的命令（OneTwoVLA §4.1）；零样本 GPT-4 / GPT-4o 作高层普遍最差（π0.5 Fig. 13；Hi Robot Fig. 5；HiVLA 表 6）。
+- 现有的对齐办法都在上层下功夫：价值函数打分（SayCan）、合成数据训练高层（Hi Robot）、子目标过滤（GHIL-Glue）、检索对齐（RDD）。
+- 空间接口对噪声更鲁棒（HiVLA 表 2：bbox 57.0% 对语言 12.0%），但 2D 路径传不了力和旋转（HAMSTER §6），中间层的抽象层级仍未定（RT-H §VI）。
+
+## Opportunity
+
+从低层一侧解决对齐：选一种可以程序化采样的中间格式（例如区域 mask 加方向场），在训练低层策略时用程序生成覆盖整个格式空间的目标，使任何落在该格式内的 agent 输出都在低层的训练分布内；上层直接用零样本前沿 agent，不做对齐训练。
+
+## Expected Mechanism
+
+假设：当中间格式的分布由程序生成、覆盖 agent 可能产出的整个格式空间时，接口失败从"语义上不可执行"变为"格式上越界"，后者可以在调用前用规则检查；泛化能力由上层 agent 决定，低层只需覆盖格式空间而不需覆盖任务语义。
+
+## Required Evidence
+
+- 同一任务集上比较：agent → 程序化格式 → 低层策略、agent → 语言 → VLA、代码策略；
+- 低层在 agent 实际产出上的越界率，以及按程序分布训练与按示教分布训练的低层在同一 agent 产出上的成功率差；
+- 格式中加入力或姿态通道前后，接触类任务的成功率变化。
+
+## Promotion Condition
+
+某个任务存在一种可以程序化生成、且能表达任务所需物理量的中间格式，并且有仿真可以大规模生成该格式下的训练数据时。
+
+# OPT-026
+
+Status: open
+
+Area: robot-use-agent
+
+## Observation
+
+- 运行时 RUA 普遍在失败时声称完成：RUIBench 中 Claude Code 与 Codex 的失败 episode 分别有 82.1% 与 70.9% 以完成声明结束（表 6）；RoboARCade 中 agent 对 24%–39% 的已尝试子任务错误声称成功（摘要）；PyRUA-Coder 的 finish("success") 正确率只有 43.0–69.9%。
+- VLM 作为失败检测器的跨域表现有限（FailBench 摘要）；GR 1.5 的成功检测推理慢、预测会过时（§4.2）。
+- 已有的替代信号来自执行层：Tool-Aligned VLA 让 VLA 返回进度 p ∈ [0, 1]；RoboCritics 的 critic 在运动层检查轨迹；SCAR 用状态谓词检查阶段是否就绪；Reins 的原子动作报告接触与抓握。
+
+## Opportunity
+
+用执行层信号（进度、接触、状态谓词、轨迹约束）构造任务级验证器，替代或补充"VLM 看图判断成功"，并按 PAPAV §4 的建议报告"被判成功的失败"与"被判失败的成功"两类误判率。
+
+## Expected Mechanism
+
+假设：illusory completion 主要来自 agent 用自己的计划代替观测来判断完成；由执行层提供、与 agent 推理无关的信号能把被判成功的失败显著降低，代价是对执行层没有覆盖的失败类型（例如语义错误）不敏感。
+
+## Required Evidence
+
+- 同一 RUA 在三种验证方式下的两类误判率与最终成功率：agent 自判、VLM 判图、执行层信号；
+- 误判按失败类型的分解（接触失败、目标错误、步骤遗漏）。
+
+## Promotion Condition
+
+在 RUA 项目中出现 agent 声称完成而实际失败、且影响下一步决策或评测结论的情况时。
