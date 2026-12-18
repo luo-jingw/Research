@@ -557,3 +557,69 @@ Area: robot-use-agent
   - VLM 作为奖励模型或偏好来源（Masked IRL 2511.14565、SPEAR 2610.21621、RoboReward 2601.00675、D&A 2611.03622）与 LLM 辅助的多机器人 MARL（LAMARL 2506.01538、CRAFT 2509.14380）本轮没有展开；
   - 2025–2026 年的奖励设计跟进（STRIDE 2502.04692、ARCHIE 2503.04280、CRWM 2606.23280）只读到摘要，没有收录。
 - **抽查结果**：OpenRUA 表 1 与附录 C.4、CaP-X Fig.1 与附录 K.1、Pixel Code Policy 表 II–III、Isola 博客原句与日期、RUIBench §5.2–5.5、X-Harness 摘要与 §4.1、What Matters 表 1、RESET 摘要、Claude plays robotics 的控制频率与 VLA 监督结论按一手页面核对，与子方向记录一致；SayTap 摘要中 "more than 50% success rate" 的含义不明确，综述只引用"30 个任务中多解决 10 个"。
+
+# ISSUE-014
+
+Status: open
+
+Area: computer-use-agent
+
+## Observation
+
+第一轮 computer-use-agent 综述（`topics/computer-use-agent/papers.md`、`survey.md`）中，有四类问题：
+- 若干发表处只见于二手来源，2026 年的多数条目只读到摘要；
+- 同一模型或同一基准在不同来源中的数字口径不一；
+- 几组结论在文献之间方向相反；
+- 2026 年下半年的召回不全。
+
+## Impact
+
+以下几种用法之前，需要回到一手来源确认口径：
+- 引用标 † 的发表处；
+- 引用 2026 年条目的方法细节；
+- 把 `survey.md` §2.2 的进展轨迹、§6 的"框架 vs 原生"、§7 的厂商数字当作同一协议下的比较。
+
+## Evidence
+
+- **发表处只见于二手来源**（papers.md 标 †）：
+  - WAA（ICML 2025）、AWM（ICML 2025）、UFO（NAACL 2025）、AXIS（ACL 2025）、Beyond Browsing（ACL 2025 Findings）、Agent S2（COLM 2025）、UFO2（TMLR）、Agent S3（TMLR 2026）、GTA1、CoAct-1、OSWorld-MCP（ICLR 2026）：取自引用方 bib 或作者 README；
+  - 另有 10 项在 NeurIPS 官方论文列表中能找到、但列表页没有区分 D&B 赛道，统一只写 "NeurIPS 年份"：OSWorld、Spider2-V、VideoGUI、TheAgentCompany、Mind2Web、WorkArena++、REAL、Mind2Web 2、AITW、Jedi；
+  - SeeClick、OS-Atlas、DigiRL、OpenCUA、AITW、SeeAct 等在部分子方向记录中标为预印本，本轮按 ACL Anthology 或官方论文列表改为会议名；ACL 2025、EMNLP、TMLR 等列表本轮没有逐项核对。
+- **没有论文、只有厂商或项目页面**：OSWorld-Verified（XLANG 博客）、WebArena Verified（NeurIPS 2025 workshop 页面与 GitHub，Hard 子集在 workshop 摘要中为 137 题、现行 README 为 258 题）、UI-TARS-1.5（README）、"OSWorld 2.1"（只见于 Anthropic 与 Google 的模型发布页，未见论文或发布说明）。
+- **同一对象的数字口径不一**：
+  - "83.4%" 有两个来源，二者都对：Claude Opus 4.8 厂商自报 83.4%（Opus 4.8 System Card §8.12.6），claude-opus-5 官方复跑 83.39%（排行榜 2026-08-01）。OSWorld-Pro 摘要把 83.4% 归给 Opus 5，Qwen-UI-Agent 表 4 归给 Opus 4.8。
+  - OSWorld-Pro 摘要称最佳是 Opus 5 的 75.7%，正文表 2 段落称最佳是 Opus 4.8 Max 的 77.7%。
+  - Claude Opus 4.7 在 OSWorld-Verified 上有三个数字：GPT-5.5 发布页 78.0%，Opus 4.8 System Card 重测 82.8，Opus 4.8 发布页脚注 82.3%。
+  - Sonnet 4.6：官方复跑 72.11%，厂商改跑法后重测 78.5%（Sonnet 5 System Card）；Anthropic 承认此前因缩放工具缺陷与 16K token 上限 "underreporting"。
+  - UI-TARS-2：论文摘要 OSWorld 47.5，官方复跑 53.1%（UI-TARS-2-2509，100 步），EvoCUA 引用的是后者。
+  - UI-TARS-1.5-7B：README 27.5，ARPO 在自己的设置下测得 23.5%；官方复跑榜上该模型有多行，15 / 50 / 100 步在 23.3–29.6% 之间。
+  - OSWorld 2.1：Opus 5.5 发布页（2026-09-22）写 partial 81.8%，Fable 5.2 发布页（2026-11-09）在 "offline set, partial" 下写 Opus 5.5 87.2%；Fable 5.2 页与 deepmind.google 页对 GPT-6 Astra 分别给 79.5% 与 80.9%。
+  - Agent S3：v1（2025-10，题为 The Unreasonable Effectiveness of Scaling Agents for Computer Use，方法名 bBoN）69.9%；v2（2026-02，方法名 BJudge，集成中加入 Opus 4.5）72.6%。
+  - Step-GUI-8B 的 ScreenSpot-Pro：摘要 62.6%，§1 写 65%。
+  - 复现低于自报：Beyond the GUI Paradigm 复现 AndroidWorld 得 GUI-Owl-1.5-32B 69.3%、MAI-UI 68.1%、Qwen3-VL-32B 57.8%，对应的自报为 71.6、76.7、63.7。
+  - WebArena 有原评测器、WebArena-Verified、作者修正版、WebArena-Lite 四种口径；ScreenSpot-Pro 排行榜混排单次前向、测试时放大与多模型级联；AndroidWorld 的 "SOTA" 混用端到端模型、框架、pass@k 与平均成功率。
+  - 步数预算：15 / 50 / 100 / 150 / 200 步的结果常被并列；openJiuwen 的 100 步只计 GUI 动作；Agent Alpha 的约 77% 没有给步数与算力口径。
+  - 速度：OSWorld-Human（2025）与 cua-speedrun（2026）的任务子集、模型与人类参照不同；cua-speedrun 附录 E.2 中的 85.9 s 是按统一生成速率估算的值。
+  - 安全：Anthropic 浏览器页（Best-of-N，每环境 100 次，按 attacks encountered 计）1.4%，Opus 4.6 System Card（更强攻击者，200 次中至少一次成功）57.1%，IPI Arena 0.5%，OpenAI 31 个场景的 susceptibility 23%，Gemini 无数字。RedTeamCUA 的二手摘要写 "Claude 4.5 Opus … 83%"，v5 摘要为 "Claude 4.5 Sonnet … 60%"。Operator 监控器的二手转述写 "98.4% accuracy"，系统卡 §4.6 为 "90% precision"。
+- **文献间方向相反的结论**（`survey.md` 中写各自的原文结论）：
+  - 观察选择：2024 年 OSWorld 可访问性树远胜截图、SoM 有害；WAA 中 SoM + UIA 最好；M3A 中 SoM 对 GPT-4T 有害、对 Gemini 有益；2026 年 ComponentBench 可访问性树比纯坐标高 34 个百分点；同期前沿商用系统只看截图且超过人类基线。
+  - 分层规划：Agent S 的消融支持分层；Agent S3 认为高层规划器 "unnecessary and sometimes counterproductive"，但去掉 Manager 与加入编码 agent 是合并报告的。
+  - 代码动作：CoAct-1、UFO2、OpenGCUA 报告正收益；OS-Helix 称不经训练直接加代码工具会降低表现；非推理模型加 MCP 工具 −5.9 个百分点；StateAct 纯代码变体低于截图基线。
+  - 世界模型：Code2World、MobileDreamer 报告正收益；DAR 与 Tutorial-conditioned WM 发现增益来自评估器而不是预测画面。
+  - 思考与定位：GUI-G1（更长思维链更差）、GTA1（静态无差别、动态有益）、UI-Ins（推理写法得当时有益）条件不同。
+  - 新模型的安全：厂商报告新模型更鲁棒；CUAHarm 发现 Gemini 2.5 Pro 比 1.5 Pro 更危险；WASP、RedTeamCUA 把低攻击成功率部分归因于能力不足。
+- **术语扩展**：AgentHazard（2604.02947）评测 Claude Code、OpenClaw、IFlow 等 CLI harness，LPS-Bench（2602.03255）是 MCP 式工具工作流，二者都自称 CUA 基准，但不涉及 GUI；本轮只在 survey §0.1 提及，没有收入 papers.md。Simular README 称 "Sai tops OSWorld 2.0 … (73%)"，指标不明，与 OSWorld 2.0 论文的分数量级不符，没有引用。
+- **只读到摘要或标题**：
+  - 2026 年 P§1.1、P§2.2、P§3.3–3.4、P§5 的多数条目只读到摘要；
+  - Magentic-UI 摘要写 "six interaction mechanisms"、只列出五个，未读全文；
+  - 只见标题、没有展开的 2026 年基准：DuplexGUI 2612.26760、ProSeek-Bench 2612.26541、EvidenceQuest 2612.16826、CAP 2608.08392、WebHarbor 2611.03634、IGG 2610.32536、ClickWise 2612.11116、GraceBench 2610.19900、CUA-Gym 2605.25624、OpenComputer 2605.19769、Echoverse 2607.28074、WinDeskGround 2605.16402、VenusBench-Mobile 2604.06182、MobiFlow 2604.09587、APPSim-Bench 2609.07712、DeskCraft 2606.03103、Workflow-GYM 2606.11042、CADWorld 2609.16251、Desktop-Delta Bench 2607.26041、RealGUINoise 2609.38184；
+  - 子方向记录中已核 abs 页、但未收入 papers.md 的还有约 60 项，主要是 2026 年的定位、RL 与世界模型跟进工作。
+- **抽查结果**：以下几项按一手页面核对，与子方向记录一致：
+  - OSWorld-Verified 官方排行榜 xlsx（72.58%、90.19%、85.96%、83.39%、82.56%、UI-TARS-2 53.1%）；
+  - 摘要：OSWorld 2.0、PhoneBench、Agent S3、OSWorld-Pro、Minitap、OSWorld-Human、cua-speedrun、NOVA、Whose Efficiency Counts?、openJiuwen、StateAct、ComponentBench、Agent S4、Beyond the GUI Paradigm、NorthCUA、GPL、EvoCUA、UI-TARS-2、OpenGCUA；
+  - Opus 4.8 System Card §8.12.6，以及 Opus 5.5 与 Fable 5.2 发布页的 OSWorld 2.1 表格。
+
+  会议信息有 25 处改动：
+  - SteP、Minitap、Spine-Branch 按 arXiv comment 补上会议；
+  - 12 项按官方论文列表补上会议：SE-GUI、GUI-G1、Learn-by-interact、DistRL、GUI Exploration Lab、UI-Genie、GUI-Critic-R1、RCI、Mobile-Agent-v2、WASP、RiOSWorld、Embodied Web Agents；
+  - 10 项 NeurIPS 条目去掉了无法确认的 "D&B" 赛道标注。

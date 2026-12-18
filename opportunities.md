@@ -920,3 +920,101 @@ Area: robot-use-agent
 ## Promotion Condition
 
 在 RUA 项目中出现 agent 声称完成而实际失败、且影响下一步决策或评测结论的情况时。
+
+# OPT-027
+
+Status: open
+
+Area: computer-use-agent
+
+## Observation
+
+- PhoneBench 用"差一点对"的终态测试检查器，发现 MobileWorld 32% 的 GUI 任务、AndroidWorld 14% 的抽查任务会接受错误终态（摘要）；BenchJack 在 10 个 agent 基准上找到 219 个缺陷（摘要）。
+- 在线 RL 的奖励越来越多来自 VLM 判官或奖励模型：OSReward 发现 SOTA 判官普遍偏宽松，VeriCUA 发现提示式判官一致率停在 68–70%（`topics/computer-use-agent/survey.md` §3.6）。
+- 上述审计针对的是评测用的检查器；本轮没有找到系统地用近似正确的终态测试 RL 训练中所用判官与奖励模型的工作。
+
+## Opportunity
+
+一个通用的近似正确终态生成器：在可复位的 CUA 环境中，从成功轨迹出发构造只差一处的终态，包括值写错、写到相邻位置、未保存、对象张冠李戴。用它同时测量检查器、VLM 判官与奖励模型的假阳性率，并把这些终态作为难负例训练奖励模型。
+
+## Expected Mechanism
+
+假设：
+- VLM 判官与奖励模型对近似正确终态的接受率明显高于执行式检查器，且接受率与 OSReward 测得的宽松偏差同向；
+- 用近似正确终态作难负例训练的奖励模型，在 RL 中更少强化"声明完成但实际未完成"的行为，下游虚假完成率下降。
+
+## Required Evidence
+
+- 同一批近似正确终态上，检查器、提示式判官、训练过的奖励模型三者的接受率；
+- 用原奖励模型与难负例奖励模型分别做 RL 后，在 OSWorld-Verified 或 AndroidWorld 上的成功率与虚假完成率。
+
+## Promotion Condition
+
+需要用 VLM 判官或奖励模型训练 GUI 或机器人 agent，并且下游评测中虚假完成成为主要失败模式时。
+
+# OPT-028
+
+Status: open
+
+Area: computer-use-agent
+
+## Observation
+
+- 混合接口的收益取决于模型能否判断何时切换通道：非推理模型加 MCP 工具 −5.9 个百分点，推理模型只在 23.9% 可用工具的任务中调用，RL 能改变行为但不能提升能力（Screenshots or Tools?）；OS-Helix 认为调度要靠训练内化。
+- 有匹配的对照可用：GUI vs CLI 在匹配目标与验证器下比较 GUI 与 CLI；Beyond the GUI Paradigm 给出每个任务是否可由 CLI 完成的 oracle 标注（AndroidWorld 103/116）。
+- 本轮看到的混合接口工作都只报告最终成功率与成本；没有找到把"每一步选了哪个通道、事后看是否选对"作为评测量的工作（`topics/computer-use-agent/survey.md` §5）。
+
+## Opportunity
+
+把通道选择单独拿出来评测与训练。以 oracle 可解性与步数为参照，逐步标注每一步可用通道中代价最低且能成功的那个，报告通道选择的准确率与遗憾值；再用以代价计入奖励的 RL 训练通道选择。
+
+## Expected Mechanism
+
+假设：
+- 混合 agent 的失败中，有可观比例来自"该用程序化通道时仍用 GUI"或者反过来，而不是两条通道各自的执行能力；
+- 把步数与通道代价计入奖励后，工具调用率与成功率同时上升，且收益集中在 CLI 可解而 GUI 步数长的任务上。
+
+## Required Evidence
+
+- 在带 oracle 通道标注的任务集上，现有混合 agent 的逐步通道选择准确率，以及按错误类型拆分的失败比例；
+- 代价感知 RL 前后的工具调用率、成功率与平均步数。
+
+## Promotion Condition
+
+需要设计同时暴露多种通道的 agent 接口时，例如 robot-use agent 中代码、VLA 与直接控制并存的场景（OPT-025）。
+
+# OPT-029
+
+Status: open
+
+Area: computer-use-agent
+
+## Observation
+
+- 主流 CUA 基准在 agent 思考时界面静止；轨迹级测试时扩展依赖从同一初始状态多次 rollout（Agent S3 §5）。
+- 实时界面下的失败已经单独出现：
+  - TOCTOU 测得 OSWorld 上观察到动作的平均间隙为 6.51 s；
+  - Action Rebinding 利用推理间隙劫持动作；
+  - One Step, Four Clocks 发现 agent 在暂停或回放下成功的任务，在实时执行下会失败；
+  - AAPT 把"动作正确但太晚"归因于决策关键路径上的自回归解码；
+  - AOI 指出截图之间 agent "blind and deaf"。
+- robot-use agent 一侧有同样的问题：若干仿真评测在 agent 思考时暂停（`topics/robot-use-agent/survey.md` §7.3），候选方向见 OPT-024。
+
+## Opportunity
+
+把 OSWorld 类任务改造成不随 agent 暂停的实时版本：界面状态按真实时间演化，包括通知、加载、自动刷新、限时弹窗。在暂停与实时两种时钟下比较原生模型、框架与混合接口 agent，报告成功率随墙钟时间的曲线。
+
+## Expected Mechanism
+
+假设：
+- 实时时钟下的成功率下降主要集中在含瞬时事件与动态内容的任务上，而且推理越长的配置下降越多；
+- 程序化通道与预编译策略（PreAct、AAPT、Agent JIT）在实时时钟下的相对优势比在暂停时钟下更大。
+
+## Required Evidence
+
+- 同一任务集在暂停与实时两种时钟下的成功率、完成时间与失败阶段分布；
+- 每步推理时长与失败的相关性。
+
+## Promotion Condition
+
+需要把 agent 部署到界面或环境会自行变化的场景时，或者要把 CUA 的结论迁移到机器人这类不可暂停的系统时。

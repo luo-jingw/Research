@@ -17,6 +17,7 @@
 | [brush-simulation](topics/brush-simulation/README.md) | 第一轮综述 · 2026-11-24 | 毛笔与笔刷的仿真与建模：图形学虚拟毛笔、墨与纸、机器人书法的毛笔模型、笔毫物理仿真、可微与学习式笔刷模型 |
 | [loop-transformer](topics/loop-transformer/README.md) | 第一轮综述 · 2026-12-01 | 深度方向循环（权重共享）的 Transformer：起源（ACT、UT、DEQ）、理论与算法学习、LLM 规模的 looped / recurrent-depth 模型、递归推理模型、语言以外的应用，以及训练方法 |
 | [robot-use-agent](topics/robot-use-agent/README.md) | 第一轮综述 · 2026-12-12 | 基础模型 agent 通过接口使用机器人（RUA）：代码策略、agent + 学习式低层策略、agent + 优化器或 RL 小模型、系统层框架；共同设计原则，与人工编程、端到端 VLA / WAM 的比较 |
+| [computer-use-agent](topics/computer-use-agent/README.md) | 第一轮综述 · 2026-12-17 | 基础模型 agent 操作电脑、网页与手机（CUA）：基准与评测可信度、GUI 定位与原生模型、在线 RL、框架与 harness、GUI 与 API / 代码 / CLI / MCP 混合接口、安全与效率，以及与 RUA 的对应 |
 
 每个 topic 目录下：
 
